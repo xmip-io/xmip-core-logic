@@ -1,12 +1,12 @@
 [submodule "xmip-core-logic-soap"]
 	path = soap
-	url = https://github.com/IlleNilsson/xmip-core-logic-soap.git
+	url = https://github.com/xmip-io/xmip-core-logic-soap.git
 [submodule "xmip-core-logic-http-api"]
 	path = http-api
-	url = https://github.com/IlleNilsson/xmip-core-logic-http-api.git
+	url = https://github.com/xmip-io/xmip-core-logic-http-api.git
 [submodule "xmip-core-logic-grpc"]
 	path = grpc
-	url = https://github.com/IlleNilsson/xmip-core-logic-grpc.git
+	url = https://github.com/xmip-io/xmip-core-logic-grpc.git
 [submodule "xmip-core-logic-matter"]
 	path = matter
-	url = https://github.com/IlleNilsson/xmip-core-logic-matter.git
+	url = https://github.com/xmip-io/xmip-core-logic-matter.git
