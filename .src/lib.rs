@@ -59,6 +59,7 @@ impl Header {
 /// What a transport delivered: where it was addressed, how, what came beside
 /// the body, and the body itself. The technology reads the operation out of
 /// these; it never sees the socket.
+#[derive(Clone, Copy, Debug)]
 pub struct Arrival<'a> {
     /// The path, action or channel the caller addressed.
     pub target: &'a str,
