@@ -19,7 +19,7 @@
 //! Stream into an [`Outcome`]. The transport carries the bytes either way.
 
 use contract::ContractId;
-use stream::Stream;
+use stream::XmipStream;
 
 /// An operation's name in its service's own terms: `OrderService` and
 /// `PlaceOrder` for SOAP, an `operationId` for an HTTP API, `package.Service`
@@ -66,7 +66,7 @@ pub struct Arrival<'a> {
     /// The method or verb, where the transport has one; empty otherwise.
     pub method: &'a str,
     pub headers: &'a [Header],
-    pub body: &'a Stream,
+    pub body: &'a XmipStream,
 }
 
 /// A named operation with its arguments. The arguments are a Stream in the
@@ -76,7 +76,7 @@ pub struct Arrival<'a> {
 #[derive(Clone, Debug)]
 pub struct Invocation {
     pub operation: OperationName,
-    pub arguments: Stream,
+    pub arguments: XmipStream,
     /// Values that arrived beside the body and belong to the operation: path
     /// and query parameters, a correlation id, a message id.
     pub parameters: Vec<Header>,
@@ -96,7 +96,7 @@ pub struct Fault {
 /// What an operation came back with.
 #[derive(Clone, Debug)]
 pub enum Outcome {
-    Result(Stream),
+    Result(XmipStream),
     Fault(Fault),
 }
 
@@ -107,7 +107,7 @@ pub struct Request {
     pub target: String,
     pub method: String,
     pub headers: Vec<Header>,
-    pub body: Stream,
+    pub body: XmipStream,
 }
 
 /// A reply the transport should carry back, or received: the body and what
@@ -116,7 +116,7 @@ pub struct Request {
 #[derive(Clone, Debug)]
 pub struct Reply {
     pub headers: Vec<Header>,
-    pub body: Stream,
+    pub body: XmipStream,
     /// What travels after the body: HTTP/2's trailing header block, or a
     /// chunked answer's trailer. Empty where the technology writes none.
     pub trailers: Vec<Header>,
