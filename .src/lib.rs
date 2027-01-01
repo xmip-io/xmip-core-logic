@@ -17,9 +17,16 @@
 //! [`Invocation`] and writes an [`Outcome`] into a reply Stream; on a Send
 //! Location it writes an [`Invocation`] into a [`Request`] and reads the reply
 //! Stream into an [`Outcome`]. The transport carries the bytes either way.
+//!
+//! **A body is bytes, and only the content is a Xmip Stream.** An Envelope, a
+//! frame or an invoke request wraps what Xmip handles, so a body is a
+//! [`BaseStream`], which has no identity, and the arguments or the result inside
+//! it are the [`XmipStream`]. Until 2027-01-01 both were one, under one identity,
+//! and one identity means one content (`runtime-model.md` section 3).
 
 use contract::ContractId;
-use stream::XmipStream;
+use stream::{BaseStream, XmipStream};
+use xcore::XmipStreamId;
 
 /// An operation's name in its service's own terms: `OrderService` and
 /// `PlaceOrder` for SOAP, an `operationId` for an HTTP API, `package.Service`
@@ -61,12 +68,14 @@ impl Header {
 /// these; it never sees the socket.
 #[derive(Clone, Copy, Debug)]
 pub struct Arrival<'a> {
+    /// What the Xmip Stream of the arguments is to be: the caller mints it.
+    pub id: XmipStreamId,
     /// The path, action or channel the caller addressed.
     pub target: &'a str,
     /// The method or verb, where the transport has one; empty otherwise.
     pub method: &'a str,
     pub headers: &'a [Header],
-    pub body: &'a XmipStream,
+    pub body: &'a BaseStream,
 }
 
 /// A named operation with its arguments. The arguments are a Stream in the
@@ -107,7 +116,7 @@ pub struct Request {
     pub target: String,
     pub method: String,
     pub headers: Vec<Header>,
-    pub body: XmipStream,
+    pub body: BaseStream,
 }
 
 /// A reply the transport should carry back, or received: the body and what
@@ -116,7 +125,7 @@ pub struct Request {
 #[derive(Clone, Debug)]
 pub struct Reply {
     pub headers: Vec<Header>,
-    pub body: XmipStream,
+    pub body: BaseStream,
     /// What travels after the body: HTTP/2's trailing header block, or a
     /// chunked answer's trailer. Empty where the technology writes none.
     pub trailers: Vec<Header>,
@@ -156,11 +165,17 @@ pub trait Logic: Send + Sync {
     /// The invocation cannot be expressed in this technology.
     fn request(&self, invocation: &Invocation) -> Result<Request, LogicError>;
 
-    /// Send side: what the service answered.
+    /// Send side: what the service answered, its result the Xmip Stream `id`,
+    /// which the caller mints.
     ///
     /// # Errors
     /// The reply is not this technology's.
-    fn outcome(&self, invocation: &Invocation, reply: &Reply) -> Result<Outcome, LogicError>;
+    fn outcome(
+        &self,
+        invocation: &Invocation,
+        reply: &Reply,
+        id: XmipStreamId,
+    ) -> Result<Outcome, LogicError>;
 }
 
 #[cfg(test)]
